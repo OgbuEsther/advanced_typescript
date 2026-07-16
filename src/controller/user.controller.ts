@@ -1,0 +1,210 @@
+import userModel from "../model/user.model.js";
+import type { Request, Response, NextFunction } from "express";
+import AppError from "../utils/AppError.js";
+import bcrypt from "bcrypt";
+import { generateToken } from "../utils/token.js";
+
+//create user
+export const register = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { name, email, password, role } = req.body;
+    const findExistingUser = await userModel.findOne({ email });
+    if (findExistingUser) {
+      throw new AppError("user already exists....proceed to sign in", 409);
+    }
+
+    const genSalt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, genSalt);
+
+    const newUser = await userModel.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: role || "user",
+    });
+
+    return res.status(201).json({
+      message: "User created successfully",
+      data: newUser,
+      id: newUser?._id,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+//login
+export const login = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await userModel.findOne({ email });
+
+    if (!user) {
+      throw new AppError("Invalid Credentials", 401);
+    }
+    const validPassword = await bcrypt.compare(password, user.password);
+
+    if (!validPassword) {
+      throw new AppError("Invalid Credentials", 401);
+    }
+
+    //create token
+    const token = generateToken(user?._id, user.role, user.name);
+
+    return res.status(200).json({
+      message: "Login Successfull",
+      data: user,
+      token: token,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// profile page
+export const profile = async (req: any, res: Response) => {
+  try {
+    return res.status(200).json({
+      message: "Profile",
+      data: req.user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occured",
+      error,
+    });
+  }
+};
+
+//get user : filtering
+export const getUser = async (req: Request, res: Response) => {
+  try {
+    const role = req.query.role as string;
+    const name = req.query.name as string;
+    const filter: any = {};
+    if (req.query.role) {
+      filter.role = role;
+    }
+
+    if(req.query.name) {
+      filter.name = name
+    }
+
+    const user = await userModel.find(filter);
+
+    return res.status(200).json({
+      message: "users",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occured",
+      error,
+    });
+  }
+};
+// //get user : searching
+// export const getUser = async (req: Request, res: Response) => {
+//   try {
+//     const search = req.query.search as string;
+//     const user = await userModel.find({
+//       name: { $regex: search, $options: "i" },
+//     });
+//     return res.status(200).json({
+//       message: "users",
+//       data: user,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       message: "An error occured",
+//       error,
+//     });
+//   }
+// };
+
+//update user
+export const updateUser = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { name } = req.body;
+    const user = await userModel.findByIdAndUpdate(id, {
+      name,
+    });
+    return res.status(200).json({
+      message: "User updated successfully",
+      user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occured",
+      error,
+    });
+  }
+};
+
+//get one user
+export const getOneUser = async (req: Request, res: Response) => {
+  try {
+    const { userId } = req.params;
+    const user = await userModel.findById(userId).populate({
+      path: "products",
+    });
+    return res.status(200).json({
+      message: "user gotten",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error",
+      error,
+    });
+  }
+};
+
+export const deleteUser = async (req: Request, res: Response) => {
+  try {
+    const { userId } = req.params;
+    const removedUser = await userModel.findByIdAndDelete(userId);
+    if (!removedUser) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+    return res.status(200).json({
+      message: "User deleted successfully",
+      data: removedUser,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error",
+      error,
+    });
+  }
+};
+
+// export const searchUser = async (req: Request, res: Response) => {
+//   try {
+//   const search = req.query.search as string;
+//     const user = await userModel.find({
+//       name: { $regex: search, $options: "i" },
+//     });
+//     return res.status(200).json({
+//       message: "user gotten",
+//       data: user,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       message: "Error",
+//       error,
+//     });
+//   }
+// };
