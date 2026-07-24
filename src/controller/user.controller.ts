@@ -3,6 +3,13 @@ import type { Request, Response, NextFunction } from "express";
 import AppError from "../utils/AppError.js";
 import bcrypt from "bcrypt";
 import { generateToken } from "../utils/token.js";
+import { sendWelcomeEmail } from "../services/email.service.js";
+import crypto from "crypto"
+
+
+const verificationToken = crypto.randomBytes(32).toString("hex");
+
+const verificationExpired = new Date(Date.now() + 1000 * 60 * 5);
 
 //create user
 export const register = async (
@@ -17,6 +24,9 @@ export const register = async (
       throw new AppError("user already exists....proceed to sign in", 409);
     }
 
+const verificationToken = crypto.randomBytes(32).toString("hex");
+
+const verificationExpired = new Date(Date.now() + 1000 * 60 * 5);
     const genSalt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, genSalt);
 
@@ -25,6 +35,16 @@ export const register = async (
       email,
       password: hashedPassword,
       role: role || "user",
+      verificationToken :  verificationToken,
+      verificationExpired :verificationExpired,
+    });
+
+
+
+    await sendWelcomeEmail(email, name , `${process.env.BASE_URL}/verify-email?token=${verificationToken}`).then(()=>{
+      console.log("Email sent successfully");
+    }).catch((error)=>{
+      console.log("Error sending email", error);
     });
 
     return res.status(201).json({
@@ -113,24 +133,50 @@ export const getUser = async (req: Request, res: Response) => {
   }
 };
 // //get user : searching
-// export const getUser = async (req: Request, res: Response) => {
-//   try {
-//     const search = req.query.search as string;
-//     const user = await userModel.find({
-//       name: { $regex: search, $options: "i" },
-//     });
-//     return res.status(200).json({
-//       message: "users",
-//       data: user,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       message: "An error occured",
-//       error,
-//     });
-//   }
-// };
+export const getUser2 = async (req: Request, res: Response) => {
+  try {
+    const search = req.query.search as string;
+    const user = await userModel.find({
+     $or : [
+      { name: { $regex: search, $options: "i" } },
+      { email: { $regex: search, $options: "i" } }
+     ]
+    });
+    return res.status(200).json({
+      message: "users",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occured",
+      error,
+    });
+  }
+};
+//get user : Sorting
+export const getUser3 = async (req: Request, res: Response) => {
+  try {
 
+    const sortBy = req.query.sortBy as string;
+    //ascending order
+    // const user = await userModel.find().sort({ name: 1 });
+
+    //descending order
+    const user = await userModel.find().sort({ name: -1 });
+
+    //dynamic sorting
+    const users = await userModel.find().sort(sortBy)
+    return res.status(200).json({
+      message: "users",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occured",
+      error,
+    });
+  }
+};
 //update user
 export const updateUser = async (req: Request, res: Response) => {
   try {

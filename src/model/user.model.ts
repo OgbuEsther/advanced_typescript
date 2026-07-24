@@ -7,6 +7,9 @@ interface user {
   enum: any[];
   default: any;
   products: {}[];
+  verificationToken : string;
+  verificationExpired : Date
+
 }
 
 interface iuser extends user, mongoose.Document {}
@@ -39,6 +42,12 @@ const userSchema: mongoose.Schema<iuser> = new mongoose.Schema(
         ref: "product",
       },
     ],
+    verificationToken : {
+      type : String
+    },
+    verificationExpired : {
+      type : Date
+    }
   },
   { timestamps: true },
 );
