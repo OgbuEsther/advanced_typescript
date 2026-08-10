@@ -30,6 +30,12 @@ const userSchema = new mongoose.Schema({
     },
     verificationExpired: {
         type: Date
+    },
+    passwordResetToken: {
+        type: String
+    },
+    passwordResetExpired: {
+        type: Date
     }
 }, { timestamps: true });
 const userModel = mongoose.model("user", userSchema);

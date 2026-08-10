@@ -9,6 +9,8 @@ interface user {
     products: {}[];
     verificationToken: string;
     verificationExpired: Date;
+    passwordResetToken: string;
+    passwordResetExpired: Date;
 }
 declare const userModel: mongoose.Model<user, {}, {}, {}, mongoose.Document<unknown, {}, user, {}, mongoose.DefaultSchemaOptions> & user & {
     _id: mongoose.Types.ObjectId;

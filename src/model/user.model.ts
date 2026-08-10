@@ -9,6 +9,8 @@ interface user {
   products: {}[];
   verificationToken : string;
   verificationExpired : Date
+  passwordResetToken : string;
+  passwordResetExpired : Date;
 
 }
 
@@ -46,6 +48,12 @@ const userSchema: mongoose.Schema<iuser> = new mongoose.Schema(
       type : String
     },
     verificationExpired : {
+      type : Date
+    },
+    passwordResetToken : {
+      type : String
+    },
+    passwordResetExpired : {
       type : Date
     }
   },

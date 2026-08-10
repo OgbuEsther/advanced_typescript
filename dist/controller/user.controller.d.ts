@@ -8,4 +8,5 @@ export declare const getUser3: (req: Request, res: Response) => Promise<Response
 export declare const updateUser: (req: Request, res: Response) => Promise<Response<any, Record<string, any>>>;
 export declare const getOneUser: (req: Request, res: Response) => Promise<Response<any, Record<string, any>>>;
 export declare const deleteUser: (req: Request, res: Response) => Promise<Response<any, Record<string, any>>>;
+export declare const forgotPassword: (req: Request, res: Response, next: NextFunction) => Promise<void>;
 //# sourceMappingURL=user.controller.d.ts.map
