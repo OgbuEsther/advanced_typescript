@@ -1,0 +1,1 @@
+{"version":3,"file":"token.js","sourceRoot":"","sources":["../../src/utils/token.ts"],"names":[],"mappings":"AAAA,OAAO,GAAG,MAAM,cAAc,CAAC;AAE/B,MAAM,UAAU,aAAa,CAAC,MAAW,EAAE,IAAS,EAAG,IAAS;IAC9D,OAAO,GAAG,CAAC,IAAI,CACb;QACE,MAAM;QACN,IAAI;QACJ,IAAI;KACL,EACD,gCAAgC,EAChC;QACE,SAAS,EAAE,IAAI;KAChB,CACF,CAAC;AACJ,CAAC"}
